@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATTAR — Rare Perfumes & Fragrant Oils</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --gold-dark: #8a6a3a;
+    --cream: #f5f0e8;
+    --dark: #0e0b07;
+    --ink: #1a1510;
+    --muted: #7a6e62;
+    --rose: #8b3a52;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    background: linear-gradient(to bottom, rgba(14,11,7,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  .nav-cart {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    cursor: pointer;
+    border: 1px solid rgba(201,169,110,0.4);
+    padding: 0.5rem 1.2rem;
+    transition: background 0.3s;
+  }
+
+  .nav-cart:hover { background: rgba(201,169,110,0.1); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 40%, rgba(139,58,82,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(201,169,110,0.08) 0%, transparent 50%);
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 6vw, 6rem);
+    font-weight: 300;
+    line-height: 1.05;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-desc {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: rgba(245,240,232,0.6);
+    max-width: 380px;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--dark);
+    padding: 0.9rem 2.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .btn-ghost {
+    border: 1px solid rgba(201,169,110,0.5);
+    color: var(--gold);
+    padding: 0.9rem 2.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.3s, background 0.3s;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover { background: rgba(201,169,110,0.08); border-color: var(--gold); }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    padding-top: 5rem;
+  }
+
+  .hero-bottle {
+    position: relative;
+    opacity: 0;
+    animation: fadeIn 1.5s 0.6s forwards;
+  }
+
+  .bottle-svg {
+    width: 260px;
+    filter: drop-shadow(0 20px 60px rgba(201,169,110,0.25));
+  }
+
+  .bottle-glow {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(201,169,110,0.18) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  .hero-ornament {
+    position: absolute;
+    right: 3rem;
+    bottom: 3rem;
+    width: 120px;
+    height: 120px;
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-ornament::before {
+    content: '';
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 50%;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-strip {
+    border-top: 1px solid rgba(201,169,110,0.2);
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+    padding: 1rem 0;
+    overflow: hidden;
+    background: rgba(201,169,110,0.03);
+  }
+
+  .marquee-inner {
+    display: flex;
+    gap: 4rem;
+    white-space: nowrap;
+    animation: marquee 30s linear infinite;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: rgba(201,169,110,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+  }
+
+  .section-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .section-title em { font-style: italic; color: var(--gold-light); }
+
+  .section-rule {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 1.5rem auto 0;
+  }
+
+  /* ── PRODUCTS ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 0 4rem 6rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .product-card {
+    position: relative;
+    background: rgba(255,255,255,0.02);
+    overflow: hidden;
+    cursor: pointer;
+    group: true;
+  }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(201,169,110,0);
+    transition: border-color 0.4s;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .product-card:hover::before { border-color: rgba(201,169,110,0.4); }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-bg-1 { background: linear-gradient(135deg, #1a0a12 0%, #2d1520 50%, #1a0a12 100%); }
+  .product-bg-2 { background: linear-gradient(135deg, #0a0f1a 0%, #101d2d 50%, #0a0f1a 100%); }
+  .product-bg-3 { background: linear-gradient(135deg, #110d07 0%, #231a0e 50%, #110d07 100%); }
+  .product-bg-4 { background: linear-gradient(135deg, #0d1109 0%, #182016 50%, #0d1109 100%); }
+  .product-bg-5 { background: linear-gradient(135deg, #120910 0%, #22101e 50%, #120910 100%); }
+  .product-bg-6 { background: linear-gradient(135deg, #0e0e14 0%, #191924 50%, #0e0e14 100%); }
+
+  .product-bottle-icon {
+    width: 80px;
+    opacity: 0.9;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 10px 30px rgba(201,169,110,0.3));
+  }
+
+  .product-card:hover .product-bottle-icon { transform: translateY(-12px) scale(1.05); }
+
+  .product-info {
+    padding: 1.5rem;
+    background: rgba(14,11,7,0.7);
+    position: relative;
+  }
+
+  .product-family {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+  }
+
+  .product-notes {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.45);
+    margin-bottom: 1.2rem;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .product-price {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+  }
+
+  .product-add {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    border: 1px solid rgba(245,240,232,0.2);
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.3s, border-color 0.3s;
+    font-family: 'Jost', sans-serif;
+  }
+
+  .product-add:hover { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+
+  /* ── STORY SECTION ── */
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin: 2rem 0 6rem;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .story-visual {
+    background: linear-gradient(135deg, #180d10 0%, #2a1520 100%);
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .story-visual::after {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(201,169,110,0.15), transparent 70%);
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .story-mandala {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='90' fill='none' stroke='%23c9a96e' stroke-width='0.5'/%3E%3Ccircle cx='100' cy='100' r='70' fill='none' stroke='%23c9a96e' stroke-width='0.5'/%3E%3Ccircle cx='100' cy='100' r='50' fill='none' stroke='%23c9a96e' stroke-width='0.5'/%3E%3Ccircle cx='100' cy='100' r='30' fill='none' stroke='%23c9a96e' stroke-width='0.5'/%3E%3Cline x1='10' y1='100' x2='190' y2='100' stroke='%23c9a96e' stroke-width='0.5'/%3E%3Cline x1='100' y1='10' x2='100' y2='190' stroke='%23c9a96e' stroke-width='0.5'/%3E%3Cline x1='27' y1='27' x2='173' y2='173' stroke='%23c9a96e' stroke-width='0.3'/%3E%3Cline x1='173' y1='27' x2='27' y2='173' stroke='%23c9a96e' stroke-width='0.3'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    animation: rotate 60s linear infinite;
+  }
+
+  .story-content {
+    padding: 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(20,15,10,0.8);
+  }
+
+  .story-content .section-eyebrow { text-align: left; }
+
+  .story-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .story-title em { font-style: italic; color: var(--gold-light); }
+
+  .story-body {
+    font-size: 0.875rem;
+    line-height: 2;
+    color: rgba(245,240,232,0.55);
+    margin-bottom: 2rem;
+  }
+
+  /* ── FEATURES ── */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(201,169,110,0.1);
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+    margin-bottom: 6rem;
+  }
+
+  .feature {
+    padding: 3.5rem 3rem;
+    border-right: 1px solid rgba(201,169,110,0.1);
+    text-align: center;
+  }
+
+  .feature:last-child { border-right: none; }
+
+  .feature-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .feature-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .feature-desc {
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.45);
+  }
+
+  /* ── NEWSLETTER ── */
+  .newsletter {
+    text-align: center;
+    padding: 5rem 2rem 7rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .newsletter::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(201,169,110,0.06), transparent 70%);
+  }
+
+  .newsletter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    margin-bottom: 0.5rem;
+  }
+
+  .newsletter-title em { font-style: italic; color: var(--gold-light); }
+
+  .newsletter-sub {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .newsletter-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.3);
+    border-right: none;
+    color: var(--cream);
+    padding: 0.85rem 1.2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .newsletter-input::placeholder { color: rgba(245,240,232,0.3); }
+  .newsletter-input:focus { border-color: var(--gold); }
+
+  .newsletter-btn {
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    padding: 0.85rem 1.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s;
+    white-space: nowrap;
+  }
+
+  .newsletter-btn:hover { background: var(--gold-light); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid rgba(201,169,110,0.15);
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    color: rgba(245,240,232,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.15); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-20px); }
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-right { display: none; }
+    .hero-left { padding: 7rem 1.5rem 4rem; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); padding: 0 1rem 4rem; }
+    .story { grid-template-columns: 1fr; }
+    .story-visual { min-height: 250px; }
+    .story-content { padding: 3rem 1.5rem; }
+    .features { grid-template-columns: 1fr; }
+    .feature { border-right: none; border-bottom: 1px solid rgba(201,169,110,0.1); }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">ATTAR</a>
+  <ul class="nav-links">
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#ingredients">Ingredients</a></li>
+    <li><a href="#bespoke">Bespoke</a></li>
+  </ul>
+  <div class="nav-cart">Bag (0)</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-left">
+    <span class="hero-eyebrow">Est. 2025 · Artisan Perfumery</span>
+    <h1 class="hero-title">Wear the<br><em>Soul</em><br>of a Place</h1>
+    <p class="hero-desc">Each bottle holds centuries of tradition — rare oud, distilled rose, sacred amber. Perfumes that don't just scent; they transport.</p>
+    <div class="hero-cta">
+      <a href="#collection" class="btn-primary">Explore Collection</a>
+      <a href="#story" class="btn-ghost">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bottle">
+      <div class="bottle-glow"></div>
+      <svg class="bottle-svg" viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- stopper -->
+        <rect x="52" y="8" width="16" height="6" rx="2" fill="#c9a96e" opacity="0.9"/>
+        <!-- neck -->
+        <rect x="55" y="14" width="10" height="22" rx="1" fill="#e8d5a3" opacity="0.6"/>
+        <!-- collar -->
+        <rect x="48" y="34" width="24" height="5" rx="1" fill="#c9a96e" opacity="0.8"/>
+        <!-- body -->
+        <path d="M38 42 Q32 60 30 100 Q28 150 35 170 Q40 185 60 186 Q80 185 85 170 Q92 150 90 100 Q88 60 82 42 Z" fill="url(#bottleGrad)" opacity="0.85"/>
+        <!-- shimmer -->
+        <path d="M48 55 Q44 80 42 110 Q40 140 45 160" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.12"/>
+        <!-- label -->
+        <rect x="38" y="105" width="44" height="40" rx="1" fill="rgba(201,169,110,0.12)" stroke="#c9a96e" stroke-width="0.5"/>
+        <text x="60" y="122" text-anchor="middle" font-family="serif" font-size="5" fill="#c9a96e" letter-spacing="2">ATTAR</text>
+        <line x1="43" y1="128" x2="77" y2="128" stroke="#c9a96e" stroke-width="0.3" opacity="0.5"/>
+        <text x="60" y="137" text-anchor="middle" font-family="serif" font-size="3.5" fill="#e8d5a3" opacity="0.6" letter-spacing="1">OUD ROSE</text>
+        <defs>
+          <linearGradient id="bottleGrad" x1="30" y1="42" x2="90" y2="186" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2a1a22"/>
+            <stop offset="50%" stop-color="#1a0e14"/>
+            <stop offset="100%" stop-color="#2a1a22"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="hero-ornament"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>Pure Oud Distillate</span><span>·</span>
+    <span>Taif Rose Absolute</span><span>·</span>
+    <span>Aged Amber Resin</span><span>·</span>
+    <span>White Musk</span><span>·</span>
+    <span>Sandalwood Oil</span><span>·</span>
+    <span>Saffron Extract</span><span>·</span>
+    <span>Jasmine Sambac</span><span>·</span>
+    <!-- duplicate for seamless loop -->
+    <span>Pure Oud Distillate</span><span>·</span>
+    <span>Taif Rose Absolute</span><span>·</span>
+    <span>Aged Amber Resin</span><span>·</span>
+    <span>White Musk</span><span>·</span>
+    <span>Sandalwood Oil</span><span>·</span>
+    <span>Saffron Extract</span><span>·</span>
+    <span>Jasmine Sambac</span><span>·</span>
+  </div>
+</div>
+
+<!-- COLLECTION -->
+<section id="collection">
+  <div class="section-header">
+    <span class="section-eyebrow">The Collection</span>
+    <h2 class="section-title">Rare <em>Attars</em> & Perfume Oils</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="products-grid">
+
+    <div class="product-card">
+      <div class="product-img product-bg-1">
+        <svg class="product-bottle-icon" viewBox="0 0 60 100" fill="none">
+          <rect x="26" y="4" width="8" height="4" rx="1" fill="#c9a96e" opacity="0.9"/>
+          <rect x="27.5" y="8" width="5" height="12" fill="#e8d5a3" opacity="0.5"/>
+          <rect x="23" y="19" width="14" height="3" rx="0.5" fill="#c9a96e" opacity="0.7"/>
+          <path d="M18 24 Q14 35 13 55 Q12 75 16 85 Q19 93 30 93 Q41 93 44 85 Q48 75 47 55 Q46 35 42 24 Z" fill="url(#b1)"/>
+          <text x="30" y="60" text-anchor="middle" font-family="serif" font-size="4" fill="#c9a96e" letter-spacing="1">ATTAR</text>
+          <defs><linearGradient id="b1" x1="13" y1="24" x2="47" y2="93" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3d1525"/><stop offset="100%" stop-color="#1a0810"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="product-family">Oriental · Wood</div>
+        <div class="product-name">Oud Noir</div>
+        <div class="product-notes">Aged agarwood · Black amber · Leather</div>
+        <div class="product-footer">
+          <span class="product-price">$145</span>
+          <button class="product-add">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img product-bg-2">
+        <svg class="product-bottle-icon" viewBox="0 0 60 100" fill="none">
+          <rect x="26" y="4" width="8" height="4" rx="1" fill="#c9a96e" opacity="0.9"/>
+          <rect x="27.5" y="8" width="5" height="12" fill="#e8d5a3" opacity="0.5"/>
+          <rect x="23" y="19" width="14" height="3" rx="0.5" fill="#c9a96e" opacity="0.7"/>
+          <rect x="15" y="24" width="30" height="65" rx="4" fill="url(#b2)"/>
+          <text x="30" y="60" text-anchor="middle" font-family="serif" font-size="4" fill="#c9a96e" letter-spacing="1">ATTAR</text>
+          <defs><linearGradient id="b2" x1="15" y1="24" x2="45" y2="89" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0e1d35"/><stop offset="100%" stop-color="#060f1e"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="product-family">Floral · Marine</div>
+        <div class="product-name">Bahr Al Lail</div>
+        <div class="product-notes">Sea salt · Iris · White musk</div>
+        <div class="product-footer">
+          <span class="product-price">$98</span>
+          <button class="product-add">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img product-bg-3">
+        <svg class="product-bottle-icon" viewBox="0 0 60 100" fill="none">
+          <ellipse cx="30" cy="8" rx="5" ry="4" fill="#c9a96e" opacity="0.9"/>
+          <rect x="27.5" y="11" width="5" height="10" fill="#e8d5a3" opacity="0.5"/>
+          <rect x="23" y="20" width="14" height="3" rx="0.5" fill="#c9a96e" opacity="0.7"/>
+          <path d="M20 25 Q16 36 15 56 Q14 76 18 86 Q22 93 30 93 Q38 93 42 86 Q46 76 45 56 Q44 36 40 25 Z" fill="url(#b3)"/>
+          <text x="30" y="60" text-anchor="middle" font-family="serif" font-size="4" fill="#c9a96e" letter-spacing="1">ATTAR</text>
+          <defs><linearGradient id="b3" x1="14" y1="25" x2="46" y2="93" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2a1a06"/><stop offset="100%" stop-color="#150d03"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="product-family">Gourmand · Spice</div>
+        <div class="product-name">Safran d'Or</div>
+        <div class="product-notes">Saffron · Warm vanilla · Cardamom</div>
+        <div class="product-footer">
+          <span class="product-price">$122</span>
+          <button class="product-add">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img product-bg-4">
+        <svg class="product-bottle-icon" viewBox="0 0 60 100" fill="none">
+          <rect x="26" y="3" width="8" height="8" rx="4" fill="#c9a96e" opacity="0.9"/>
+          <rect x="27.5" y="11" width="5" height="10" fill="#e8d5a3" opacity="0.5"/>
+          <rect x="22" y="20" width="16" height="3" rx="0.5" fill="#c9a96e" opacity="0.7"/>
+          <rect x="14" y="24" width="32" height="66" rx="8" fill="url(#b4)"/>
+          <text x="30" y="60" text-anchor="middle" font-family="serif" font-size="4" fill="#c9a96e" letter-spacing="1">ATTAR</text>
+          <defs><linearGradient id="b4" x1="14" y1="24" x2="46" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#111f0e"/><stop offset="100%" stop-color="#070f06"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="product-family">Green · Earthy</div>
+        <div class="product-name">Vetiver Rain</div>
+        <div class="product-notes">Vetiver · Petrichor · Cedarwood</div>
+        <div class="product-footer">
+          <span class="product-price">$89</span>
+          <button class="product-add">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img product-bg-5">
+        <svg class="product-bottle-icon" viewBox="0 0 60 100" fill="none">
+          <rect x="26" y="4" width="8" height="4" rx="1" fill="#c9a96e" opacity="0.9"/>
+          <rect x="27.5" y="8" width="5" height="12" fill="#e8d5a3" opacity="0.5"/>
+          <rect x="23" y="19" width="14" height="3" rx="0.5" fill="#c9a96e" opacity="0.7"/>
+          <path d="M19 24 Q15 36 14 56 Q13 78 18 87 Q22 94 30 94 Q38 94 42 87 Q47 78 46 56 Q45 36 41 24 Z" fill="url(#b5)"/>
+          <text x="30" y="60" text-anchor="middle" font-family="serif" font-size="4" fill="#c9a96e" letter-spacing="1">ATTAR</text>
+          <defs><linearGradient id="b5" x1="13" y1="24" x2="47" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#200d1e"/><stop offset="100%" stop-color="#0e0610"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="product-family">Floral · Powdery</div>
+        <div class="product-name">Rose de Taif</div>
+        <div class="product-notes">Taif rose · Orris · Soft musk</div>
+        <div class="product-footer">
+          <span class="product-price">$168</span>
+          <button class="product-add">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img product-bg-6">
+        <svg class="product-bottle-icon" viewBox="0 0 60 100" fill="none">
+          <polygon points="30,2 36,10 24,10" fill="#c9a96e" opacity="0.9"/>
+          <rect x="27.5" y="10" width="5" height="12" fill="#e8d5a3" opacity="0.5"/>
+          <rect x="23" y="21" width="14" height="3" rx="0.5" fill="#c9a96e" opacity="0.7"/>
+          <rect x="16" y="25" width="28" height="64" rx="2" fill="url(#b6)"/>
+          <text x="30" y="60" text-anchor="middle" font-family="serif" font-size="4" fill="#c9a96e" letter-spacing="1">ATTAR</text>
+          <defs><linearGradient id="b6" x1="16" y1="25" x2="44" y2="89" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#111120"/><stop offset="100%" stop-color="#07070f"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="product-family">Resinous · Incense</div>
+        <div class="product-name">Frankincense Bleu</div>
+        <div class="product-notes">Hojari frankincense · Benzoin · Violet</div>
+        <div class="product-footer">
+          <span class="product-price">$134</span>
+          <button class="product-add">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story" class="story">
+  <div class="story-visual">
+    <div class="story-mandala"></div>
+  </div>
+  <div class="story-content">
+    <span class="section-eyebrow">The Art of Attar</span>
+    <h2 class="story-title">Distilled<br>from <em>Centuries</em><br>of Craft</h2>
+    <p class="story-body">
+      Attar — from the Arabic <em>itr</em>, meaning scent — is among the world's oldest perfumery traditions. We source the finest raw materials: oud wood aged in the wild for decades, rose petals harvested at dawn in Taif, amber resins from ancient trade routes.
+    </p>
+    <p class="story-body">
+      Every oil is hydro-distilled at low temperature, never touched by alcohol. What reaches you is the pure, living essence of a plant — as close to wearing nature as is possible.
+    </p>
+    <a href="#" class="btn-ghost" style="align-self:flex-start">Read Our Story</a>
+  </div>
+</section>
+
+
+
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feature">
+    <span class="feature-icon">⚗️</span>
+    <div class="feature-title">Pure Oil — No Alcohol</div>
+    <p class="feature-desc">Traditional hydro-distillation. Every bottle is 100% concentrated perfume oil that lasts on skin for 12–18 hours.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-icon">🌿</span>
+    <div class="feature-title">Ethically Sourced</div>
+    <p class="feature-desc">Direct relationships with farmers in India, Oman, Morocco, and Saudi Arabia. Sustainable harvest, fair trade.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-icon">📦</span>
+    <div class="feature-title">Complimentary Samples</div>
+    <p class="feature-desc">Every order includes two complimentary 1ml samples from our collection, chosen to complement your purchase.</p>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <h2 class="newsletter-title">The <em>Inner Circle</em></h2>
+  <p class="newsletter-sub">New releases, rare finds, and the art of wearing fragrance.</p>
+  <div class="newsletter-form">
+    <input class="newsletter-input" type="email" placeholder="Your email address">
+    <button class="newsletter-btn">Join</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ATTAR</div>
+  <div>© 2025 Attar. All rights reserved.</div>
+  <div>Privacy · Terms · Contact</div>
+</footer>
+
+</body>
+</html>
