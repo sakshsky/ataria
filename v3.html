@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ARÔME | Zara-inspired Parfumerie — Clean & Visual</title>
+  <!-- Tailwind CSS + Google Fonts + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'sans': ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            'zara-black': '#1a1a1a',
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease-out',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .cart-sidebar {
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      will-change: transform;
+    }
+    .product-img-wrapper {
+      overflow: hidden;
+      background-color: #f5f5f5;
+    }
+    .product-img {
+      transition: transform 0.5s ease;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .group:hover .product-img {
+      transform: scale(1.03);
+    }
+    .hero-overlay {
+      background: linear-gradient(to top, rgba(0,0,0,0.45), transparent 70%);
+    }
+    .cart-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .cart-scroll::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    .cart-scroll::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 4px;
+    }
+    /* Placeholder image fallback style */
+    .placeholder-bg {
+      background: linear-gradient(135deg, #e2e2e2 0%, #d4d4d4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full flex flex-col">
+    <div class="flex justify-between items-center p-6 border-b border-gray-100">
+      <h3 class="font-medium text-lg tracking-wide">Shopping bag</h3>
+      <button id="closeCartBtn" class="text-2xl text-gray-400 hover:text-black transition cursor-pointer">&times;</button>
+    </div>
+    <div id="cartItemsList" class="cart-scroll flex-1 overflow-y-auto p-5 space-y-5">
+      <p class="text-center text-gray-400 text-sm py-10">Your bag is empty</p>
+    </div>
+    <div class="border-t border-gray-100 p-5 space-y-4 bg-white">
+      <div id="cartTotal" class="flex justify-between font-medium text-base">
+        <span>Total</span>
+        <span>$0.00</span>
+      </div>
+      <button id="checkoutBtn" class="w-full bg-zara-black text-white py-3.5 text-sm font-medium tracking-wide hover:bg-black/80 transition cursor-pointer">CHECKOUT</button>
+    </div>
+  </div>
+  
+  <!-- Overlay -->
+  <div id="overlay" class="fixed inset-0 bg-black/20 z-40 opacity-0 invisible transition-all duration-300 cursor-pointer"></div>
+
+  <!-- Header: minimal, clean, Zara-inspired -->
+  <header class="sticky top-0 bg-white/98 backdrop-blur-md z-30 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex justify-between items-center">
+      <a href="#" class="text-xl font-medium tracking-wide hover:opacity-70 transition">ARÔME</a>
+      <div class="flex items-center gap-6">
+        <nav class="hidden md:flex gap-8">
+          <a href="#" class="text-xs uppercase tracking-wider text-gray-700 hover:text-black transition">New in</a>
+          <a href="#" class="text-xs uppercase tracking-wider text-gray-700 hover:text-black transition">Fragrances</a>
+          <a href="#" class="text-xs uppercase tracking-wider text-gray-700 hover:text-black transition">Discover</a>
+        </nav>
+        <div id="cartIcon" class="relative cursor-pointer hover:opacity-70 transition">
+          <i class="fas fa-bag-shopping text-lg"></i>
+          <span id="cartCount" class="absolute -top-2 -right-3 bg-black text-white text-[9px] font-medium w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: Full-width editorial placeholder image -->
+    <div class="relative w-full h-[75vh] md:h-[85vh] overflow-hidden">
+      <img src="https://placehold.co/1600x1000/e8e0d8/c7a17b?text=ARÔME+EDITORIAL" alt="Luxury perfume hero placeholder" class="absolute inset-0 w-full h-full object-cover object-center">
+      <div class="absolute inset-0 hero-overlay"></div>
+      <div class="absolute bottom-10 md:bottom-16 left-0 right-0 text-center animate-fade-up px-4">
+        <span class="text-[11px] tracking-[0.2em] text-white uppercase bg-black/30 inline-block px-4 py-1.5 rounded-full mb-3 backdrop-blur-sm">Limited edition</span>
+        <h1 class="text-white text-4xl md:text-6xl font-light tracking-tight">OBSIDIAN COLLECTION</h1>
+        <button id="shopNowBtn" class="mt-6 bg-white text-black px-8 py-3 text-xs font-medium tracking-wider hover:bg-black hover:text-white transition shadow-md cursor-pointer">DISCOVER NOW</button>
+      </div>
+    </div>
+
+    <!-- Products grid: clean, image-focused, 4 bestsellers with placeholders -->
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20">
+      <div class="mb-10 text-center">
+        <h2 class="text-sm font-medium tracking-wider uppercase">Bestsellers</h2>
+        <div class="w-10 h-px bg-gray-300 mt-2 mx-auto"></div>
+      </div>
+      <div id="productsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"></div>
+    </div>
+
+    <!-- Dual editorial spread: high-end placeholders -->
+    <div class="w-full">
+      <div class="grid md:grid-cols-2 gap-0">
+        <div class="aspect-[4/5] overflow-hidden">
+          <img src="https://placehold.co/900x1100/d4c9bf/b28b6b?text=PERFUME+BOTTLE" alt="Perfume bottle placeholder" class="w-full h-full object-cover transition duration-700 hover:scale-105">
+        </div>
+        <div class="aspect-[4/5] overflow-hidden">
+          <img src="https://placehold.co/900x1100/cfc3b8/a77e5c?text=RAW+INGREDIENTS" alt="Perfume ingredients placeholder" class="w-full h-full object-cover transition duration-700 hover:scale-105">
+        </div>
+      </div>
+      <div class="max-w-2xl mx-auto text-center py-12 px-5">
+        <p class="text-[11px] text-gray-400 uppercase tracking-[0.2em] mb-2">The art of silence</p>
+        <h3 class="text-2xl md:text-3xl font-light tracking-tight">Raw. Refined. Unforgettable.</h3>
+        <p class="text-gray-500 text-sm mt-3 max-w-md mx-auto">Minimalist compositions that speak louder than words.</p>
+      </div>
+    </div>
+
+    <!-- Feature banner: OUD MINÉRAL spotlight with placeholder -->
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 my-12">
+      <div class="relative overflow-hidden rounded-2xl group">
+        <img src="https://placehold.co/1400x600/cbb99a/a6734e?text=OUD+MINÉRAL" alt="Oud Minéral placeholder" class="w-full h-[380px] md:h-[500px] object-cover transition duration-700 group-hover:scale-105">
+        <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+          <div class="text-center text-white px-4">
+            <p class="text-[11px] tracking-[0.3em] uppercase mb-2">New signature</p>
+            <p class="text-2xl md:text-3xl font-light">OUD MINÉRAL</p>
+            <button class="mt-5 border border-white px-6 py-2 text-[11px] uppercase tracking-wider hover:bg-white hover:text-black transition cursor-pointer">Shop now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Newsletter & Footer integration -->
+    <div class="border-t border-gray-100 mt-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div class="text-center md:text-left">
+            <h4 class="text-sm font-medium tracking-wide">Newsletter</h4>
+            <p class="text-xs text-gray-500 mt-1">Receive 15% off your first order</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <input type="email" id="newsEmail" placeholder="Your email address" class="border border-gray-300 px-4 py-2.5 text-sm w-full sm:w-72 focus:outline-none focus:border-black transition">
+            <button id="newsBtn" class="bg-black text-white px-6 py-2.5 text-[11px] tracking-wide hover:bg-gray-800 transition cursor-pointer">SUBSCRIBE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-gray-100 py-8 text-center text-gray-400 text-[10px] tracking-wider">
+    <p>© 2025 ARÔME — inspired by minimalism. All rights reserved.</p>
+    <div class="flex justify-center gap-5 mt-3 text-sm">
+      <i class="fab fa-instagram cursor-pointer hover:text-black transition"></i>
+      <i class="fab fa-pinterest cursor-pointer hover:text-black transition"></i>
+    </div>
+  </footer>
+
+  <script>
+    // PRODUCTS with stylish placeholder images (reliable, always visible)
+    const products = [
+      { id: 1, name: "SANTAL AMBRÉ", price: 128, img: "https://placehold.co/600x800/e2d5ca/b28b6b?text=SANTAL" },
+      { id: 2, name: "CUIR SUÈDE", price: 145, img: "https://placehold.co/600x800/dacbc0/a4724b?text=CUIR" },
+      { id: 3, name: "NARCISSE BLANC", price: 112, img: "https://placehold.co/600x800/ded0c4/b27d56?text=NARCISSE" },
+      { id: 4, name: "OUD MINÉRAL", price: 168, img: "https://placehold.co/600x800/d4c2b3/9b6a46?text=OUD" }
+    ];
+
+    let cart = [];
+
+    function saveCart() { 
+      localStorage.setItem('aromeCart', JSON.stringify(cart)); 
+      updateCartUI(); 
+    }
+    
+    function loadCart() { 
+      const saved = localStorage.getItem('aromeCart'); 
+      if(saved) cart = JSON.parse(saved); 
+      else cart = []; 
+      updateCartUI(); 
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      if(!product) return;
+      const existing = cart.find(i => i.id === id);
+      if(existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+      }
+      saveCart();
+      const countSpan = document.getElementById('cartCount');
+      if(countSpan) {
+        countSpan.style.transform = 'scale(1.2)';
+        setTimeout(() => { if(countSpan) countSpan.style.transform = ''; }, 200);
+      }
+    }
+
+    function removeFromCart(id) {
+      const idx = cart.findIndex(i => i.id === id);
+      if(idx !== -1) {
+        if(cart[idx].quantity > 1) {
+          cart[idx].quantity -= 1;
+        } else {
+          cart.splice(idx, 1);
+        }
+        saveCart();
+      }
+    }
+
+    function getTotal() { 
+      return cart.reduce((sum, i) => sum + (i.price * i.quantity), 0); 
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((acc, i) => acc + i.quantity, 0);
+      const cartCountSpan = document.getElementById('cartCount');
+      if(cartCountSpan) cartCountSpan.innerText = totalItems;
+
+      const cartContainer = document.getElementById('cartItemsList');
+      if(!cartContainer) return;
+      
+      if(cart.length === 0) {
+        cartContainer.innerHTML = '<p class="text-center text-gray-400 text-sm py-10">Your bag is empty</p>';
+      } else {
+        cartContainer.innerHTML = '';
+        cart.forEach(item => {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'flex justify-between items-start border-b border-gray-100 pb-4';
+          itemDiv.innerHTML = `
+            <div>
+              <p class="font-medium text-sm">${item.name}</p>
+              <p class="text-xs text-gray-400 mt-1">Qty: ${item.quantity}</p>
+            </div>
+            <div class="text-right">
+              <p class="font-medium text-sm">$${(item.price * item.quantity).toFixed(2)}</p>
+              <button class="remove-item text-[10px] text-gray-400 underline hover:text-black mt-1 transition cursor-pointer" data-id="${item.id}">Remove one</button>
+            </div>
+          `;
+          cartContainer.appendChild(itemDiv);
+        });
+        document.querySelectorAll('.remove-item').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = parseInt(btn.getAttribute('data-id'));
+            removeFromCart(id);
+          });
+        });
+      }
+      const totalEl = document.getElementById('cartTotal');
+      if(totalEl) {
+        totalEl.innerHTML = `<span>Total</span><span>$${getTotal().toFixed(2)}</span>`;
+      }
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      if(!grid) return;
+      grid.innerHTML = '';
+      
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'group cursor-pointer';
+        card.innerHTML = `
+          <div class="product-img-wrapper bg-gray-50 aspect-[3/4] rounded-sm">
+            <img src="${p.img}" alt="${p.name}" class="product-img w-full h-full object-cover">
+          </div>
+          <div class="mt-3 text-center">
+            <p class="text-xs font-medium tracking-wide">${p.name}</p>
+            <p class="text-sm font-light mt-1">$${p.price}</p>
+            <button class="add-to-cart mt-2 text-[10px] uppercase tracking-wider border-b border-black pb-0.5 hover:text-gray-600 transition cursor-pointer" data-id="${p.id}">Add to bag</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      
+      document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(btn.getAttribute('data-id'));
+          addToCart(id);
+        });
+      });
+    }
+
+    // Sidebar controls
+    const sidebar = document.getElementById('cartSidebar');
+    const overlay = document.getElementById('overlay');
+    
+    function openCart() {
+      if(sidebar && overlay) {
+        sidebar.classList.remove('translate-x-full');
+        sidebar.classList.add('translate-x-0');
+        overlay.classList.remove('invisible', 'opacity-0');
+        overlay.classList.add('visible', 'opacity-100');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    
+    function closeCart() {
+      if(sidebar && overlay) {
+        sidebar.classList.add('translate-x-full');
+        sidebar.classList.remove('translate-x-0');
+        overlay.classList.add('invisible', 'opacity-0');
+        overlay.classList.remove('visible', 'opacity-100');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Event listeners
+    const cartIcon = document.getElementById('cartIcon');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const shopNowBtn = document.getElementById('shopNowBtn');
+    const newsBtn = document.getElementById('newsBtn');
+    
+    if(cartIcon) cartIcon.addEventListener('click', openCart);
+    if(closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
+    if(overlay) overlay.addEventListener('click', closeCart);
+    
+    if(checkoutBtn) {
+      checkoutBtn.addEventListener('click', () => {
+        if(cart.length === 0) {
+          alert('Your bag is empty. Add a fragrance to continue.');
+        } else {
+          alert(`✨ Order placed! Total: $${getTotal().toFixed(2)}. Thank you for shopping with ARÔME. ✨`);
+        }
+      });
+    }
+    
+    if(shopNowBtn) {
+      shopNowBtn.addEventListener('click', () => {
+        const productsGrid = document.getElementById('productsGrid');
+        if(productsGrid) {
+          productsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+    
+    if(newsBtn) {
+      newsBtn.addEventListener('click', () => {
+        const emailInput = document.getElementById('newsEmail');
+        const email = emailInput ? emailInput.value.trim() : '';
+        if(email && email.includes('@') && email.includes('.')) {
+          alert(`✓ Welcome! 15% discount code: AROME15 sent to ${email}`);
+          if(emailInput) emailInput.value = '';
+        } else {
+          alert('Please enter a valid email address (e.g., name@example.com).');
+        }
+      });
+    }
+    
+    // Escape key close
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && sidebar && sidebar.classList.contains('translate-x-0')) {
+        closeCart();
+      }
+    });
+    
+    // Initialize
+    loadCart();
+    renderProducts();
+  </script>
+</body>
+</html>
